@@ -92,16 +92,20 @@ func _create_spikes(x: float, y: float, count: int) -> void:
 	collision.position = Vector2((count - 1) * 12.0, -14)
 	spikes.add_child(collision)
 
-	var visual := Polygon2D.new()
-	var points := PackedVector2Array()
+	var visual := Node2D.new()
+	var offset := -((count - 1) * 12.0)
+	visual.position = Vector2(offset, 0)
 	for i in count:
 		var start_x := i * 24.0
-		points.append(Vector2(start_x, 0))
-		points.append(Vector2(start_x + 12, -28))
-		points.append(Vector2(start_x + 24, 0))
-	visual.polygon = points
-	visual.color = Color("#d9e2ef")
-	visual.position = Vector2(-((count - 1) * 12.0), 0)
+		var spike := Polygon2D.new()
+		spike.polygon = PackedVector2Array([
+			Vector2(start_x, 0),
+			Vector2(start_x + 12, -32),
+			Vector2(start_x + 24, 0),
+		])
+		spike.color = Color("#d9e2ef")
+		spike.z_index = 20
+		visual.add_child(spike)
 	visual.z_index = 20
 	spikes.add_child(visual)
 	spikes.z_index = 20
