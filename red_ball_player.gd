@@ -34,5 +34,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 18, Color("#ff4f64"))
-	draw_circle(Vector2(-5, -5), 4, Color("#ffd5dc"))
+	draw_circle(Vector2.ZERO, 19, Color("#861d32"))
+	draw_circle(Vector2(0, 1), 16, Color("#ff4059"))
+	draw_circle(Vector2(-6, -7), 5, Color("#ffd8de"))
+
+	var eye_a := Vector2(-6, -1)
+	var eye_b := Vector2(6, -1)
+	draw_circle(eye_a, 2.5, Color("#111529"))
+	draw_circle(eye_b, 2.5, Color("#111529"))
