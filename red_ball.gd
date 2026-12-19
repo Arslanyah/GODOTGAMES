@@ -277,8 +277,8 @@ func _take_damage(respawn: bool) -> void:
 		player.velocity = Vector2.ZERO
 		player.global_position = Vector2(80, 430)
 	else:
-		player.velocity.x *= -0.35
-		player.velocity.y = min(player.velocity.y, -180)
+		# Ordinary damage should not move or teleport the player.
+		pass
 
 
 func _update_hearts() -> void:
