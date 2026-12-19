@@ -12,12 +12,17 @@ var finished := false
 var hp_label: Label
 var status_label: Label
 var camera: Camera2D
+var music_player: AudioStreamPlayer
+var effect_player: AudioStreamPlayer
+var particle_layer: Node2D
 
 
 func _ready() -> void:
 	_build_level()
 	_build_player()
 	_build_ui()
+	_build_audio()
+	_build_particle_layer()
 
 
 func _build_level() -> void:
@@ -221,6 +226,65 @@ func _build_ui() -> void:
 	ui.add_child(back)
 
 
+func _build_audio() -> void:
+	music_player = AudioStreamPlayer.new()
+	music_player.name = "ForestMusic"
+	music_player.volume_db = -12
+	if ResourceLoader.exists("res://forest_theme.wav"):
+		music_player.stream = load("res://forest_theme.wav")
+	add_child(music_player)
+	music_player.play()
+
+	effect_player = AudioStreamPlayer.new()
+	effect_player.name = "Effects"
+	effect_player.volume_db = -4
+	add_child(effect_player)
+
+
+func _build_particle_layer() -> void:
+	particle_layer = Node2D.new()
+	particle_layer.name = "Effects"
+	particle_layer.z_index = 100
+	add_child(particle_layer)
+
+
+func _spawn_particles(pos: Vector2, color: Color, amount: int = 18) -> void:
+	var particles := CPUParticles2D.new()
+	particles.position = pos
+	particles.one_shot = true
+	particles.amount = amount
+	particles.lifetime = 0.55
+	particles.explosiveness = 0.85
+	particles.direction = Vector2.UP
+	particles.spread = 180
+	particles.initial_velocity_min = 70
+	particles.initial_velocity_max = 210
+	particles.scale_amount_min = 3
+	particles.scale_amount_max = 7
+	particles.color = color
+	particle_layer.add_child(particles)
+	particles.emitting = true
+	particles.finished.connect(particles.queue_free)
+
+
+func _play_effect(frequency: float, duration: float = 0.12) -> void:
+	var sample_count := int(44100 * duration)
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 44100
+	stream.stereo = false
+	var data := PackedByteArray()
+	data.resize(sample_count * 2)
+	for i in sample_count:
+		var envelope := 1.0 - float(i) / sample_count
+		var sample := int(sin(TAU * frequency * i / 44100.0) * 10000 * envelope)
+		data[i * 2] = sample & 0xff
+		data[i * 2 + 1] = (sample >> 8) & 0xff
+	stream.data = data
+	effect_player.stream = stream
+	effect_player.play()
+
+
 func _physics_process(delta: float) -> void:
 	if player == null:
 		return
@@ -245,6 +309,8 @@ func _physics_process(delta: float) -> void:
 			enemy.queue_free()
 			player.velocity.y = -420
 			status_label.text = "Враг уничтожен"
+			_spawn_particles(enemy.global_position, Color("#ffd166"))
+			_play_effect(330)
 		elif invulnerable <= 0:
 			_take_damage(false)
 
@@ -267,6 +333,8 @@ func _take_damage(respawn: bool) -> void:
 	_update_hearts()
 	invulnerable = 1.2
 	status_label.text = "Получен урон"
+	_spawn_particles(player.global_position, Color("#ff4059"), 24)
+	_play_effect(110, 0.18)
 	if hp <= 0:
 		hp = 3
 		_update_hearts()
@@ -289,5 +357,11 @@ func _update_hearts() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-500, -300, 3600, 1200), Color("#10162b"))
+	draw_rect(Rect2(-500, -300, 3600, 1200), Color("#07191a"))
+	draw_rect(Rect2(-500, 330, 3600, 590), Color("#173c30"))
+	for i in 18:
+		var x := -400 + i * 210
+		draw_circle(Vector2(x, 390), 95, Color("#1f5738"))
+		draw_circle(Vector2(x + 55, 365), 70, Color("#287147"))
+		draw_rect(Rect2(x - 12, 390, 24, 140), Color("#4b3427"))
 	draw_rect(Rect2(2550, 350, 150, 22), Color("#59d394"))
