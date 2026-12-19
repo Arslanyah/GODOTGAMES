@@ -31,7 +31,7 @@ func _ready() -> void:
 	add_child(subtitle)
 
 	_create_game_button("1  PING PONG", Vector2(326, 240), Color("#36d399"), _on_pong_pressed)
-	_create_game_button("2  RED BALL", Vector2(326, 335), Color("#5b83ff"), func(): _show_status("Красный шарик: пока не делаем"))
+	_create_game_button("2  RED BALL", Vector2(326, 335), Color("#5b83ff"), _on_red_ball_pressed)
 	_create_game_button("3  НЕИЗВЕСТНАЯ ИГРА", Vector2(326, 430), Color("#9b72cf"), func(): _show_status("Игра 3: идея пока не выбрана"))
 
 	status_label = Label.new()
@@ -69,6 +69,10 @@ func _create_game_button(text: String, position: Vector2, color: Color, callback
 
 func _on_pong_pressed() -> void:
 	get_tree().change_scene_to_file("res://pong.tscn")
+
+
+func _on_red_ball_pressed() -> void:
+	get_tree().change_scene_to_file("res://red_ball.tscn")
 
 
 func _show_status(text: String) -> void:
