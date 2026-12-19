@@ -89,7 +89,7 @@ func _create_spikes(x: float, y: float, count: int) -> void:
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(count * 24.0, 24)
 	collision.shape = shape
-	collision.position = Vector2((count - 1) * 12.0, -12)
+	collision.position = Vector2((count - 1) * 12.0, -14)
 	spikes.add_child(collision)
 
 	var visual := Polygon2D.new()
@@ -101,6 +101,7 @@ func _create_spikes(x: float, y: float, count: int) -> void:
 		points.append(Vector2(start_x + 24, 0))
 	visual.polygon = points
 	visual.color = Color("#d9e2ef")
+	visual.position = Vector2(-((count - 1) * 12.0), 0)
 	spikes.add_child(visual)
 	add_child(spikes)
 
