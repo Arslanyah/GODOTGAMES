@@ -102,7 +102,9 @@ func _create_spikes(x: float, y: float, count: int) -> void:
 	visual.polygon = points
 	visual.color = Color("#d9e2ef")
 	visual.position = Vector2(-((count - 1) * 12.0), 0)
+	visual.z_index = 20
 	spikes.add_child(visual)
+	spikes.z_index = 20
 	add_child(spikes)
 
 
