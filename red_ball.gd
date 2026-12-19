@@ -87,21 +87,21 @@ func _create_spikes(x: float, y: float, count: int) -> void:
 
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(count * 24.0, 24)
+	shape.size = Vector2(count * 18.0, 18)
 	collision.shape = shape
-	collision.position = Vector2((count - 1) * 12.0, -14)
+	collision.position = Vector2((count - 1) * 9.0, -10)
 	spikes.add_child(collision)
 
 	var visual := Node2D.new()
-	var offset := -((count - 1) * 12.0)
+	var offset := -((count - 1) * 9.0)
 	visual.position = Vector2(offset, 0)
 	for i in count:
-		var start_x := i * 24.0
+		var start_x := i * 18.0
 		var spike := Polygon2D.new()
 		spike.polygon = PackedVector2Array([
 			Vector2(start_x, 0),
-			Vector2(start_x + 12, -32),
-			Vector2(start_x + 24, 0),
+			Vector2(start_x + 9, -22),
+			Vector2(start_x + 18, 0),
 		])
 		spike.color = Color("#d9e2ef")
 		spike.z_index = 20
@@ -201,10 +201,10 @@ func _build_ui() -> void:
 	add_child(ui)
 
 	hp_label = Label.new()
-	hp_label.text = "HP: 3"
+	hp_label.text = "♥ ♥ ♥"
 	hp_label.position = Vector2(30, 25)
 	hp_label.add_theme_font_size_override("font_size", 28)
-	hp_label.add_theme_color_override("font_color", Color.WHITE)
+	hp_label.add_theme_color_override("font_color", Color("#ff4059"))
 	ui.add_child(hp_label)
 
 	status_label = Label.new()
@@ -253,8 +253,8 @@ func _physics_process(delta: float) -> void:
 			continue
 		var spike_count := int(spikes.get_meta("spike_count", 1))
 		var hazard_rect := Rect2(
-			spikes.global_position - Vector2(12, 28),
-			Vector2(spike_count * 24.0, 28)
+			spikes.global_position - Vector2(9, 22),
+			Vector2(spike_count * 18.0, 22)
 		)
 		var player_rect := Rect2(player.global_position - Vector2(18, 18), Vector2(36, 36))
 		if hazard_rect.intersects(player_rect):
@@ -264,15 +264,22 @@ func _physics_process(delta: float) -> void:
 
 func _take_damage(respawn: bool) -> void:
 	hp -= 1
-	hp_label.text = "HP: " + str(hp)
+	_update_hearts()
 	invulnerable = 1.2
 	status_label.text = "Получен урон"
 	if hp <= 0:
 		hp = 3
-		hp_label.text = "HP: 3"
+		_update_hearts()
 		status_label.text = "Поражение — перезапуск"
 	player.velocity = Vector2.ZERO
 	player.global_position = Vector2(80, 430)
+
+
+func _update_hearts() -> void:
+	var text := ""
+	for i in 3:
+		text += "♥ " if i < hp else "♡ "
+	hp_label.text = text.strip_edges()
 
 
 func _draw() -> void:
