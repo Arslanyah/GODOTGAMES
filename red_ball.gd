@@ -271,8 +271,14 @@ func _take_damage(respawn: bool) -> void:
 		hp = 3
 		_update_hearts()
 		status_label.text = "Поражение — перезапуск"
-	player.velocity = Vector2.ZERO
-	player.global_position = Vector2(80, 430)
+		player.velocity = Vector2.ZERO
+		player.global_position = Vector2(80, 430)
+	elif respawn:
+		player.velocity = Vector2.ZERO
+		player.global_position = Vector2(80, 430)
+	else:
+		player.velocity.x *= -0.35
+		player.velocity.y = min(player.velocity.y, -180)
 
 
 func _update_hearts() -> void:
